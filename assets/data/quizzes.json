@@ -1,0 +1,52 @@
+{
+    "quizzes": [
+        {
+            "id": "q1",
+            "stream": "Penetration Tester",
+            "title": "Network Security Basics",
+            "questions": [
+                {
+                    "id": "1",
+                    "text": "Which protocol is used for secure communication over a computer network?",
+                    "type": "mcq",
+                    "options": [
+                        "HTTP",
+                        "FTP",
+                        "HTTPS",
+                        "Telnet"
+                    ],
+                    "correctAnswer": "HTTPS"
+                },
+                {
+                    "id": "2",
+                    "text": "A firewall is used to block unauthorized access.",
+                    "type": "boolean",
+                    "options": [
+                        "True",
+                        "False"
+                    ],
+                    "correctAnswer": "True"
+                }
+            ]
+        },
+        {
+            "id": "q2",
+            "stream": "Software Developer",
+            "title": "Git Fundamentals",
+            "questions": [
+                {
+                    "id": "1",
+                    "text": "Which command is used to stage changes in Git?",
+                    "type": "mcq",
+                    "options": [
+                        "git commit",
+                        "git add",
+                        "git push",
+                        "git init"
+                    ],
+                    "correctAnswer": "git add"
+                }
+            ]
+        }
+    ]
+}

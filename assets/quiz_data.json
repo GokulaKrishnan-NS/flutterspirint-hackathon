@@ -1,0 +1,25 @@
+{
+  "quizzes": {
+    "Penetration Tester": [
+      {
+        "question": "Which protocol is commonly targeted in network pentests?",
+        "type": "mcq",
+        "options": ["HTTP", "SSH", "FTP", "ARP"],
+        "answerIndex": 2
+      },
+      {
+        "question": "True or False: SQL injection affects databases.",
+        "type": "tf",
+        "answer": true
+      }
+    ],
+    "Software Engineer": [
+      {
+        "question": "Which data structure provides FIFO ordering?",
+        "type": "mcq",
+        "options": ["Stack", "Queue", "Tree", "Graph"],
+        "answerIndex": 1
+      }
+    ]
+  }
+}

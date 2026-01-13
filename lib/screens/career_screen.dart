@@ -1,8 +1,9 @@
-import 'dart:convert';
-
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import '../services/career_service.dart';
 import '../services/storage_service.dart';
+import '../models/user_profile.dart';
+import '../theme/app_theme.dart';
+import '../widgets/reference_card.dart';
 
 class CareerScreen extends StatefulWidget {
   const CareerScreen({super.key});
@@ -12,88 +13,167 @@ class CareerScreen extends StatefulWidget {
 }
 
 class _CareerScreenState extends State<CareerScreen> {
-  Map<String, dynamic>? _data;
-  String? _selectedStream;
-  String? _selectedGoal;
-  List<String> _tips = [];
+  UserProfile? _userProfile;
+  Map<String, List<String>> _roadmap = {};
+  String _dailyTip = '';
 
   @override
   void initState() {
     super.initState();
-    _loadData();
+    _load();
   }
 
-  Future<void> _loadData() async {
-    final raw = await rootBundle.loadString('assets/career_data.json');
-    final parsed = json.decode(raw) as Map<String, dynamic>;
-    final s = await StorageService.loadStream();
-    final g = await StorageService.loadGoal();
-    setState(() {
-      _data = parsed;
-      _selectedStream = s ?? parsed['streams'][0] as String;
-      _selectedGoal = g ?? (parsed['goals'][_selectedStream] as List).first as String;
-      _updateTips();
-    });
-  }
-
-  void _updateTips() {
-    if (_data == null || _selectedGoal == null) return;
-    final tipsMap = _data!['tips'] as Map<String, dynamic>;
-    final t = tipsMap[_selectedGoal] as List<dynamic>?;
-    _tips = t != null ? List<String>.from(t) : ['No tips available'];
-  }
-
-  Future<void> _saveSelection() async {
-    if (_selectedStream != null) await StorageService.saveStream(_selectedStream!);
-    if (_selectedGoal != null) await StorageService.saveGoal(_selectedGoal!);
+  Future<void> _load() async {
+    await CareerService.loadRoadmap();
+    
+    // Get daily tip safely
+    try {
+      _dailyTip = CareerService.getDailyTip();
+    } catch (_) {
+      _dailyTip = "Keep pushing forward!";
+    }
+    
+    final profileMap = await StorageService.loadUserProfile();
+    if (profileMap != null && mounted) {
+      final p = UserProfile.fromJson(profileMap);
+      final r = CareerService.getRoadmapForRole(p.careerGoal);
+      setState(() {
+        _userProfile = p;
+        _roadmap = r;
+      });
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    if (_data == null) return const Scaffold(body: Center(child: CircularProgressIndicator()));
-    final streams = List<String>.from(_data!['streams'] as List<dynamic>);
-    final goalsMap = Map<String, dynamic>.from(_data!['goals'] as Map);
-    final goals = List<String>.from(goalsMap[_selectedStream] as List<dynamic>);
+    if (_userProfile == null) return const Center(child: CircularProgressIndicator());
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Career Focus')),
-      body: Padding(
-        padding: const EdgeInsets.all(12.0),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Text('Onboarding', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-          const SizedBox(height: 8),
-          DropdownButtonFormField<String>(
-            initialValue: _selectedStream,
-            items: streams.map((s) => DropdownMenuItem(value: s, child: Text(s))).toList(),
-            onChanged: (v) => setState(() {
-              _selectedStream = v;
-              _selectedGoal = (goalsMap[_selectedStream] as List).first as String;
-              _updateTips();
-              _saveSelection();
-            }),
-            decoration: const InputDecoration(labelText: 'Stream'),
+      backgroundColor: Colors.transparent,
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          // Header
+          const Padding(
+            padding: EdgeInsets.only(bottom: 24.0, top: 8.0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Career Focus', style: TextStyle(fontSize: 32, fontWeight: FontWeight.bold, color: AppTheme.slate800)),
+                SizedBox(height: 4),
+                Text("Connect daily effort to long-term goals", style: TextStyle(color: AppTheme.slate500)),
+              ],
+            ),
           ),
-          const SizedBox(height: 8),
-          DropdownButtonFormField<String>(
-            initialValue: _selectedGoal,
-            items: goals.map((g) => DropdownMenuItem(value: g, child: Text(g))).toList(),
-            onChanged: (v) => setState(() {
-              _selectedGoal = v;
-              _updateTips();
-              _saveSelection();
-            }),
-            decoration: const InputDecoration(labelText: 'Career Goal'),
+
+          // Goal Card
+          Container(
+            padding: const EdgeInsets.all(24),
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(colors: [AppTheme.indigo500, Colors.blue]),
+              borderRadius: BorderRadius.circular(16),
+              boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 10, offset: Offset(0, 4))],
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Row(
+                  children: [
+                    Icon(Icons.track_changes, color: Colors.white),
+                    SizedBox(width: 8),
+                    Text("Your Goal", style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.normal)),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Text(_userProfile!.careerGoal, style: const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.bold)),
+                Text(_userProfile!.stream, style: TextStyle(color: AppTheme.indigo100, fontSize: 14)),
+              ],
+            ),
           ),
           const SizedBox(height: 16),
-          const Text('Roadmap', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-          const SizedBox(height: 8),
-          Row(children: const [Expanded(child: Text('Beginner → Intermediate → Advanced'))]),
-          const Divider(),
-          const Text('Daily Micro Tip', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-          const SizedBox(height: 8),
-          if (_tips.isNotEmpty)
-            Card(child: Padding(padding: const EdgeInsets.all(12), child: Text(_tips[DateTime.now().day % _tips.length]))),
-        ]),
+
+          // Daily Reflection
+          Container(
+            padding: const EdgeInsets.all(24),
+            decoration: BoxDecoration(
+              color: const Color(0xFFFFFBEB), // amber-50
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: const Color(0xFFFDE68A)), // amber-200
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Icon(Icons.trending_up, color: Color(0xFFD97706), size: 20), // amber-600
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text("Daily Reflection", style: TextStyle(color: Color(0xFF78350F), fontWeight: FontWeight.bold)), // amber-900
+                      const SizedBox(height: 4),
+                      Text(_dailyTip, style: const TextStyle(color: Color(0xFFB45309), fontSize: 14)), // amber-700
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+
+          // Roadmaps
+          _buildRoadmapSection('Beginner', _roadmap['beginner'] ?? [], AppTheme.green500),
+          _buildRoadmapSection('Intermediate', _roadmap['intermediate'] ?? [], AppTheme.yellow500),
+          _buildRoadmapSection('Advanced', _roadmap['advanced'] ?? [], AppTheme.indigo500),
+
+          // Motivation
+          Container(
+            padding: const EdgeInsets.all(24),
+            margin: const EdgeInsets.only(top: 8, bottom: 24),
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(colors: [Color(0xFFFAF5FF), Color(0xFFFDF2F8)]), // purple-50 to pink-50
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: const Color(0xFFE9D5FF)), // purple-200
+            ),
+            child: Text(
+              '"Every task you complete is a step toward ${_userProfile!.careerGoal}"',
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: AppTheme.slate700, fontStyle: FontStyle.italic),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildRoadmapSection(String title, List<String> steps, Color color) {
+    if (steps.isEmpty) return const SizedBox();
+    return ReferenceCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(width: 12, height: 12, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
+              const SizedBox(width: 8),
+              Text(title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: AppTheme.slate800)),
+            ],
+          ),
+          const SizedBox(height: 16),
+          ...steps.map((step) => Padding(
+            padding: const EdgeInsets.only(bottom: 12.0),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Padding(
+                  padding: EdgeInsets.only(top: 2.0),
+                  child: Icon(Icons.circle_outlined, size: 20, color: AppTheme.slate400),
+                ),
+                const SizedBox(width: 12),
+                Expanded(child: Text(step, style: const TextStyle(color: AppTheme.slate700, fontSize: 14))),
+              ],
+            ),
+          )),
+        ],
       ),
     );
   }

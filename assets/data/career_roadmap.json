@@ -1,0 +1,102 @@
+{
+    "Software Developer": {
+        "beginner": [
+            "Learn programming fundamentals",
+            "Master one programming language",
+            "Build 3-5 small projects",
+            "Understand version control (Git)"
+        ],
+        "intermediate": [
+            "Learn data structures & algorithms",
+            "Build full-stack applications",
+            "Contribute to open source",
+            "Learn testing & debugging"
+        ],
+        "advanced": [
+            "Master system design",
+            "Lead technical projects",
+            "Mentor junior developers",
+            "Contribute to architecture decisions"
+        ]
+    },
+    "Penetration Tester": {
+        "beginner": [
+            "Learn networking fundamentals",
+            "Understand Linux/Unix systems",
+            "Study basic security concepts",
+            "Practice with CTF challenges"
+        ],
+        "intermediate": [
+            "Master common vulnerabilities (OWASP)",
+            "Learn penetration testing tools",
+            "Get certified (CEH, OSCP)",
+            "Build a home lab"
+        ],
+        "advanced": [
+            "Specialize in advanced exploits",
+            "Conduct professional engagements",
+            "Develop custom security tools",
+            "Contribute to security research"
+        ]
+    },
+    "Data Analyst": {
+        "beginner": [
+            "Learn Excel & spreadsheets",
+            "Understand statistics basics",
+            "Learn SQL fundamentals",
+            "Create basic visualizations"
+        ],
+        "intermediate": [
+            "Master data visualization tools",
+            "Learn Python/R for analysis",
+            "Work with real datasets",
+            "Build analytical dashboards"
+        ],
+        "advanced": [
+            "Apply machine learning basics",
+            "Lead data-driven projects",
+            "Communicate insights effectively",
+            "Mentor junior analysts"
+        ]
+    },
+    "Full Stack Developer": {
+        "beginner": [
+            "Learn HTML, CSS, JavaScript",
+            "Build responsive websites",
+            "Understand backend basics",
+            "Learn REST API concepts"
+        ],
+        "intermediate": [
+            "Master frontend framework (React/Vue)",
+            "Learn backend framework (Node/Django)",
+            "Work with databases",
+            "Deploy applications"
+        ],
+        "advanced": [
+            "Master cloud platforms (AWS/Azure)",
+            "Implement CI/CD pipelines",
+            "Optimize application performance",
+            "Lead full-stack projects"
+        ]
+    },
+    "Default": {
+        "beginner": [
+            "Build strong fundamentals",
+            "Complete coursework excellently",
+            "Work on practical projects",
+            "Network with professionals"
+        ],
+        "intermediate": [
+            "Gain real-world experience",
+            "Build portfolio projects",
+            "Contribute to communities",
+            "Develop soft skills"
+        ],
+        "advanced": [
+            "Take on leadership roles",
+            "Mentor others",
+            "Stay updated with trends",
+            "Build professional network"
+        ]
+    }
+}

@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/task.dart';
 
@@ -6,6 +7,7 @@ class StorageService {
   static const _tasksKey = 'tasks_v1';
   static const _streamKey = 'selected_stream';
   static const _goalKey = 'selected_goal';
+  static const _profileKey = 'user_profile_v1';
 
   // Save list of tasks
   static Future<void> saveTasks(List<Task> tasks) async {
@@ -43,5 +45,22 @@ class StorageService {
   static Future<String?> loadGoal() async {
     final prefs = await SharedPreferences.getInstance();
     return prefs.getString(_goalKey);
+  }
+
+  // UserProfile storage
+  static Future<void> saveUserProfile(Map<String, dynamic> profile) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_profileKey, jsonEncode(profile));
+  }
+
+  static Future<Map<String, dynamic>?> loadUserProfile() async {
+    final prefs = await SharedPreferences.getInstance();
+    final s = prefs.getString(_profileKey);
+    if (s == null) return null;
+    try {
+      return Map<String, dynamic>.from(jsonDecode(s) as Map);
+    } catch (_) {
+      return null;
+    }
   }
 }

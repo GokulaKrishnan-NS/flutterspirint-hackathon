@@ -1,0 +1,24 @@
+{
+  "articles": [
+    {
+      "source": "TechCrunch",
+      "title": "The Future of AI in Software Development",
+      "summary": "How generative AI is changing the way developers write and maintain code."
+    },
+    {
+      "source": "Hacker News",
+      "title": "Understanding Flutter's Rendering Engine",
+      "summary": "A deep dive into Skia and Impeller for high-performance mobile UIs."
+    },
+    {
+      "source": "Wired",
+      "title": "Cybersecurity Trends for 2026",
+      "summary": "New threats and defense mechanisms emerging in the enterprise security landscape."
+    },
+    {
+      "source": "The Verge",
+      "title": "Remote Work and Mental Health",
+      "summary": "Studies show mixed results on the impact of long-term remote work on cognitive load."
+    }
+  ]
+}

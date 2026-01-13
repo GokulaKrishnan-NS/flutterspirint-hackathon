@@ -9,6 +9,8 @@ class Task {
   EffortLevel effortLevel;
   TaskStatus status;
 
+  DateTime createdAt;
+
   Task({
     required this.id,
     required this.title,
@@ -16,7 +18,8 @@ class Task {
     required this.deadline,
     this.effortLevel = EffortLevel.medium,
     this.status = TaskStatus.notStarted,
-  });
+    DateTime? createdAt,
+  }) : createdAt = createdAt ?? DateTime.now();
 
   // Convert to JSON map for storage
   Map<String, dynamic> toJson() => {
@@ -26,6 +29,7 @@ class Task {
         'deadline': deadline.toIso8601String(),
         'effortLevel': effortLevel.name,
         'status': status.name,
+        'createdAt': createdAt.toIso8601String(),
       };
 
   static Task fromJson(Map<String, dynamic> m) => Task(
@@ -35,6 +39,7 @@ class Task {
         deadline: DateTime.parse(m['deadline'] as String),
         effortLevel: EffortLevel.values.firstWhere((e) => e.name == m['effortLevel']),
         status: TaskStatus.values.firstWhere((s) => s.name == m['status']),
+        createdAt: m['createdAt'] != null ? DateTime.parse(m['createdAt'] as String) : null,
       );
 
   static List<Task> listFromJson(String jsonStr) {

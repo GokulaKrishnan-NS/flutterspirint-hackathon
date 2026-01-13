@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
-import 'screens/home_screen.dart';
-import 'screens/insights_screen.dart';
+import 'theme/app_theme.dart';
+import 'screens/root_screen.dart';
+import 'screens/quiz_screen.dart';
 import 'screens/career_screen.dart';
+import 'screens/insights_screen.dart';
 import 'services/storage_service.dart';
 import 'models/task.dart';
 
@@ -16,8 +18,8 @@ class CareerFocusApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Career Focus',
-      theme: ThemeData(primarySwatch: Colors.blue),
-      home: const HomeScreen(),
+      theme: AppTheme.lightTheme,
+      home: const RootScreen(),
       routes: {
         '/career': (_) => const CareerScreen(),
         '/insights': (context) => FutureBuilder<List<Task>>(
@@ -27,6 +29,10 @@ class CareerFocusApp extends StatelessWidget {
                 return InsightsScreen(tasks: tasks);
               },
             ),
+        '/quiz': (context) {
+          final args = ModalRoute.of(context)?.settings.arguments as String? ?? 'Penetration Tester';
+          return const QuizScreen();
+        }
       },
     );
   }
