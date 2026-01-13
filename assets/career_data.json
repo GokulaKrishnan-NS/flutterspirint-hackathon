@@ -1,0 +1,24 @@
+{
+  "streams": [
+    "CSE",
+    "ECE",
+    "IT"
+  ],
+  "goals": {
+    "CSE": ["Software Engineer", "Penetration Tester", "Data Scientist"],
+    "ECE": ["Embedded Engineer", "Signal Processing", "Robotics"],
+    "IT": ["System Admin", "Cloud Engineer", "DevOps"]
+  },
+  "tips": {
+    "Penetration Tester": [
+      "Practice Capture The Flag problems (CTFs) for hands-on skills.",
+      "Learn networking fundamentals and common vulnerabilities.",
+      "Set up a home lab to test exploit techniques safely."
+    ],
+    "Software Engineer": [
+      "Write small projects to learn frameworks end-to-end.",
+      "Read code from open-source libraries to learn patterns.",
+      "Practice data structures and algorithms regularly."
+    ]
+  }
+}
